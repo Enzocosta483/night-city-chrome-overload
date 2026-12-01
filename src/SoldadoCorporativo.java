@@ -3,14 +3,18 @@ public class SoldadoCorporativo extends Inimigo {
     private int ataquesRealizados;
 
     public SoldadoCorporativo() {
-        super("Soldado Corporativo", 0, 0);
-
-        // TODO: Definir os atributos do soldado.
+        super("Soldado Corporativo", 60, 150);
     }
 
     @Override
     public int calcularDano() {
-        // TODO: Implementar os ataques do soldado.
-        return 0;
+
+        ataquesRealizados++;
+
+        if (ataquesRealizados % 3 == 0) {
+            return 20;
+        }
+
+        return 12;
     }
 }

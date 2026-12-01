@@ -3,20 +3,23 @@ public class AgenteElite extends Inimigo {
     private int ataquesRealizados;
 
     public AgenteElite() {
-        super("Agente de Elite da Arasaka", 0, 0);
-
-        // TODO: Definir os atributos do chefe final.
+        super("Agente de Elite da Arasaka", 90, 250);
     }
 
     @Override
     public int getDefesa() {
-        // TODO: Implementar a defesa do chefe.
-        return 0;
+        return 4;
     }
 
     @Override
     public int calcularDano() {
-        // TODO: Implementar os ataques do chefe.
-        return 0;
+
+        ataquesRealizados++;
+
+        if (ataquesRealizados % 3 == 0) {
+            return 22;
+        }
+
+        return 14;
     }
 }

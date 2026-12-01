@@ -7,6 +7,7 @@ public abstract class Personagem {
     public Personagem(String nome, int vidaMaxima) {
         this.nome = nome;
         this.vidaMaxima = vidaMaxima;
+        this.vida = vidaMaxima;
     }
 
     public String getNome() {
@@ -22,16 +23,21 @@ public abstract class Personagem {
     }
 
     public boolean estaVivo() {
-        // TODO: Verificar se o personagem esta vivo.
-        return false;
+        return vida > 0;
     }
 
     public void receberDano(int dano) {
-        // TODO: Implementar o sistema de dano.
+
+        if (dano > 0) {
+            vida = Math.max(0, vida - dano);
+        }
     }
 
     protected void recuperarVida(int quantidade) {
-        // TODO: Implementar a recuperacao de vida.
+
+        if (quantidade > 0 && estaVivo()) {
+            vida = Math.min(vidaMaxima, vida + quantidade);
+        }
     }
 
     public abstract int calcularDano();

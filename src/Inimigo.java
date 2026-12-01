@@ -12,12 +12,27 @@ public abstract class Inimigo extends Personagem {
     }
 
     public int getDefesa() {
-        // TODO: Definir a defesa do inimigo.
         return 0;
     }
 
     public int receberAtaque(int dano, int penetracao) {
-        // TODO: Calcular o dano recebido.
-        return 0;
+
+        if (dano <= 0 || !estaVivo()) {
+            return 0;
+        }
+
+        int defesaEfetiva = Math.max(
+                0, getDefesa() - penetracao
+        );
+
+        int danoFinal = Math.max(
+                1, dano - defesaEfetiva
+        );
+
+        int vidaAnterior = getVida();
+
+        receberDano(danoFinal);
+
+        return vidaAnterior - getVida();
     }
 }

@@ -1,120 +1,145 @@
 import java.util.ArrayList;
+import java.util.NoSuchElementException;
 import java.util.Scanner;
 
 public class Main {
 
     public static void main(String[] args) {
 
-        Scanner scanner = new Scanner(System.in);
+        try (Scanner scanner = new Scanner(System.in)) {
 
-        while (true) {
+            // MENU PRINCIPAL
 
-            System.out.println("\n================================");
-            System.out.println("   NIGHT CITY: CHROME OVERLOAD");
-            System.out.println("================================");
-            System.out.println("       PROTOTIPO ESTRUTURAL");
-            System.out.println("================================");
+            while (true) {
 
-            System.out.println("1 - Novo jogo");
-            System.out.println("0 - Sair");
-            System.out.print("Escolha: ");
+                System.out.println("\n================================");
+                System.out.println("   NIGHT CITY: CHROME OVERLOAD");
+                System.out.println("================================");
 
-            if (!scanner.hasNextLine()) {
-                break;
+                System.out.println("1 - Novo jogo");
+                System.out.println("0 - Sair");
+
+                System.out.print("Escolha: ");
+
+                int opcao = lerOpcao(scanner);
+
+                if (opcao == 0) {
+
+                    break;
+
+                } else if (opcao == 1) {
+
+                    jogar(scanner);
+
+                } else {
+
+                    System.out.println("Opcao invalida.");
+                }
             }
 
-            int opcao = lerOpcao(scanner);
+        } catch (NoSuchElementException e) {
 
-            if (opcao == 1) {
-
-                jogar(scanner);
-
-            } else if (opcao == 0) {
-
-                System.out.println("Encerrando o jogo.");
-                break;
-
-            } else {
-
-                System.out.println("Opcao invalida.");
-            }
+            System.out.println("\nEntrada encerrada.");
         }
 
-        scanner.close();
+        System.out.println("Encerrando o jogo.");
     }
 
+    // Inicia uma nova campanha.
     private static void jogar(Scanner scanner) {
 
         System.out.print("Digite seu nome: ");
 
-        if (!scanner.hasNextLine()) {
-            return;
+        String nome = scanner.nextLine().trim();
+
+        if (nome.isBlank()) {
+            nome = "Edgerunner";
         }
 
-        String nome = scanner.nextLine();
-
-        // Instancia o jogador.
         Jogador jogador = new Jogador(nome);
 
-        // Instancia os inimigos planejados.
+        // COLECAO DE INIMIGOS
+
         ArrayList<Inimigo> inimigos = new ArrayList<>();
 
         inimigos.add(new Mercenario());
         inimigos.add(new SoldadoCorporativo());
         inimigos.add(new AgenteElite());
 
-        // Menu demonstrativo do jogo.
-        while (true) {
+        // CAPITULOS
 
-            System.out.println("\n=== NIGHT CITY ===");
-            System.out.println("Jogador: " + jogador.getNome());
+        String[] capitulos = {
+                "O Roubo",
+                "Cacada Corporativa",
+                "Ultima Fuga"
+        };
 
-            System.out.println("1 - Combate");
-            System.out.println("2 - Loja / Ripperdoc");
-            System.out.println("3 - Visualizar inimigos");
-            System.out.println("0 - Voltar ao menu principal");
-            System.out.print("Escolha: ");
+        // GAME LOOP DA CAMPANHA
 
-            if (!scanner.hasNextLine()) {
-                return;
+        while (!inimigos.isEmpty()
+                && jogador.getStatus()
+                == Jogador.Status.EM_ANDAMENTO) {
+
+            System.out.println(
+                    "\nCAPITULO " + jogador.getCapitulo()
+                            + " - "
+                            + capitulos[jogador.getCapitulo() - 1]
+            );
+
+            Inimigo inimigoAtual = inimigos.get(0);
+
+            boolean venceu = Combate.iniciar(
+                    jogador, inimigoAtual, scanner
+            );
+
+            // Verifica se o jogador perdeu.
+            if (!venceu) {
+                break;
             }
 
-            int opcao = lerOpcao(scanner);
+            // Remove o inimigo derrotado.
+            inimigos.remove(0);
 
-            switch (opcao) {
+            System.out.println(
+                    "Saldo atual: E$" + jogador.getDinheiro()
+            );
 
-                case 1:
-                    Combate.exibirPrototipo(scanner);
-                    break;
+            // Abre a loja entre os capitulos.
+            if (!inimigos.isEmpty()) {
 
-                case 2:
-                    Loja.abrir(jogador, scanner);
-                    break;
+                jogador.avancarCapitulo();
 
-                case 3:
-                    System.out.println("\n=== INIMIGOS ===");
-
-                    for (Inimigo inimigo : inimigos) {
-                        System.out.println(inimigo.getNome());
-                    }
-
-                    break;
-
-                case 0:
-                    return;
-
-                default:
-                    System.out.println("Opcao invalida.");
+                Loja.abrir(jogador, scanner);
             }
         }
+
+        // RESULTADO FINAL
+
+        if (inimigos.isEmpty()
+                && jogador.estaVivo()
+                && jogador.getStatus()
+                == Jogador.Status.EM_ANDAMENTO) {
+
+            jogador.encerrarPartida(
+                    Jogador.Status.VITORIA
+            );
+
+            System.out.println(
+                    "VITORIA! Voce escapou de Night City!"
+            );
+
+        } else {
+
+            System.out.println("Fim de jogo.");
+        }
+
+        System.out.println(
+                "Resultado: " + jogador.getStatus()
+        );
     }
 
-    // Leitura das opcoes dos menus.
+    // Le as opcoes numericas dos menus.
     static int lerOpcao(Scanner scanner) {
-
-        if (!scanner.hasNextLine()) {
-            return -1;
-        }
 
         try {
 

@@ -10,11 +10,13 @@ public class Jogador extends Personagem {
         DERROTA_CAPRI
     }
 
-    private int dinheiro;
-    private int maxDocs;
-    private int capitulo;
+    public static final int PRECO_MAXDOC = 50;
 
-    private boolean capriSincronizada;
+    private int dinheiro = 150;
+    private int maxDocs = 2;
+    private int capitulo = 1;
+
+    private boolean capriSincronizada = false;
 
     private Status status = Status.EM_ANDAMENTO;
 
@@ -25,21 +27,31 @@ public class Jogador extends Personagem {
             new ArrayList<>();
 
     public Jogador(String nome) {
-        super(nome, 0);
-
-        // TODO: Definir os atributos iniciais do jogador.
+        super(nome, 100);
     }
 
+    // Calcula o dano normal do jogador.
     @Override
     public int calcularDano() {
-        // TODO: Calcular o dano do jogador.
-        return 0;
+        return estaEquipado(Implante.GORILLA) ? 21 : 15;
     }
 
+    // Considera a protecao da Pele Subdermica.
     @Override
     public void receberDano(int dano) {
-        // TODO: Considerar os implantes defensivos.
+
+        if (dano <= 0) {
+            return;
+        }
+
+        if (estaEquipado(Implante.PELE_SUBDERMICA)) {
+            dano = Math.max(0, dano - 4);
+        }
+
+        super.receberDano(dano);
     }
+
+    // Getters
 
     public int getDinheiro() {
         return dinheiro;
@@ -61,67 +73,154 @@ public class Jogador extends Personagem {
         return capriSincronizada;
     }
 
+    // Adiciona recompensas em dinheiro.
     public void ganharDinheiro(int valor) {
-        // TODO: Adicionar dinheiro ao jogador.
+
+        if (valor > 0) {
+            dinheiro += valor;
+        }
     }
 
+    // Recupera ate 30 pontos de vida.
     public boolean usarMaxDoc() {
-        // TODO: Implementar o uso de MaxDoc.
-        return false;
+
+        if (!estaVivo() || maxDocs <= 0
+                || getVida() == getVidaMaxima()) {
+
+            return false;
+        }
+
+        maxDocs--;
+
+        recuperarVida(30);
+
+        return true;
     }
 
+    // Compra uma unidade de MaxDoc.
     public boolean comprarMaxDoc() {
-        // TODO: Implementar a compra de MaxDoc.
-        return false;
+
+        if (dinheiro < PRECO_MAXDOC) {
+            return false;
+        }
+
+        dinheiro -= PRECO_MAXDOC;
+
+        maxDocs++;
+
+        return true;
     }
 
+    // Verifica se o jogador possui o implante.
     public boolean possuiImplante(Implante implante) {
-        // TODO: Verificar se possui o implante.
-        return false;
+        return implantesComprados.contains(implante);
     }
 
+    // Verifica se o implante esta instalado.
     public boolean estaEquipado(Implante implante) {
-        // TODO: Verificar se o implante esta equipado.
-        return false;
+        return implantesEquipados.contains(implante);
     }
 
+    // Compra e instala um implante.
     public boolean comprarImplante(Implante implante) {
-        // TODO: Implementar a compra de implantes.
-        return false;
+
+        if (implante == null
+                || possuiImplante(implante)
+                || dinheiro < implante.getPreco()) {
+
+            return false;
+        }
+
+        dinheiro -= implante.getPreco();
+
+        implantesComprados.add(implante);
+        implantesEquipados.add(implante);
+
+        return true;
     }
 
+    // Instala ou retira um implante ja comprado.
     public boolean alternarImplante(Implante implante) {
-        // TODO: Equipar ou retirar um implante.
-        return false;
+
+        if (!possuiImplante(implante)) {
+            return false;
+        }
+
+        if (estaEquipado(implante)) {
+            implantesEquipados.remove(implante);
+        } else {
+            implantesEquipados.add(implante);
+        }
+
+        return true;
     }
 
+    // Retorna todos os implantes possuidos.
     public ArrayList<Implante> getImplantesComprados() {
         return new ArrayList<>(implantesComprados);
     }
 
+    // Retorna os implantes instalados.
     public ArrayList<Implante> getImplantesEquipados() {
         return new ArrayList<>(implantesEquipados);
     }
 
+    // Retorna somente habilidades ativas e equipadas.
     public ArrayList<Implante> getHabilidades() {
-        // TODO: Identificar habilidades disponiveis.
-        return new ArrayList<>();
+
+        ArrayList<Implante> habilidades = new ArrayList<>();
+
+        for (Implante implante : implantesEquipados) {
+
+            if (implante.temHabilidade()) {
+                habilidades.add(implante);
+            }
+        }
+
+        return habilidades;
     }
 
+    // Calcula a chance total de ciberpsicose.
     public int getChanceCiberpsicose() {
-        // TODO: Calcular a chance de ciberpsicose.
-        return 0;
+
+        int chance = 0;
+
+        for (Implante implante : implantesEquipados) {
+            chance += implante.getRisco();
+        }
+
+        return Math.min(100, chance);
     }
 
+    // Registra o controle permanente da Capri.
     public void sincronizarCapri() {
-        // TODO: Implementar a sincronizacao da Capri.
+        capriSincronizada = true;
     }
 
+    // Avanca para o proximo capitulo.
     public void avancarCapitulo() {
-        // TODO: Implementar a progressao da campanha.
+
+        if (capitulo < 3
+                && status == Status.EM_ANDAMENTO) {
+
+            capitulo++;
+        }
     }
 
+    // Registra o resultado final da partida.
     public void encerrarPartida(Status resultado) {
-        // TODO: Implementar o encerramento da partida.
+
+        if (status != Status.EM_ANDAMENTO
+                || resultado == Status.EM_ANDAMENTO
+                || resultado == null) {
+
+            return;
+        }
+
+        status = resultado;
+
+        if (resultado == Status.DERROTA_CAPRI) {
+            super.receberDano(getVida());
+        }
     }
 }
