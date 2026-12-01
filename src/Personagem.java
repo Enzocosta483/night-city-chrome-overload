@@ -40,5 +40,9 @@ public abstract class Personagem {
         }
     }
 
+    protected void restaurarVida(int vidaSalva) {
+        this.vida = Math.max(0, Math.min(vidaMaxima, vidaSalva));
+    }
+
     public abstract int calcularDano();
 }

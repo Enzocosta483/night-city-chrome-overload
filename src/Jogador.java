@@ -15,6 +15,7 @@ public class Jogador extends Personagem {
     private int dinheiro = 150;
     private int maxDocs = 2;
     private int capitulo = 1;
+    private int id;
 
     private boolean capriSincronizada = false;
 
@@ -221,6 +222,48 @@ public class Jogador extends Personagem {
 
         if (resultado == Status.DERROTA_CAPRI) {
             super.receberDano(getVida());
+        }
+    }
+
+    public int getId() {
+        return id;
+    }
+
+    void definirId(int id) {
+        this.id = id;
+    }
+
+    // Restaura os atributos armazenados no banco.
+    void restaurarDados(
+            int id,
+            int vida,
+            int dinheiro,
+            int maxDocs,
+            int capitulo,
+            boolean capriSincronizada,
+            Status status) {
+
+        this.id = id;
+        restaurarVida(vida);
+        this.dinheiro = dinheiro;
+        this.maxDocs = maxDocs;
+        this.capitulo = capitulo;
+        this.capriSincronizada = capriSincronizada;
+        this.status = status;
+    }
+
+    // Restaura um implante sem cobrar novamente.
+    void restaurarImplante(
+            Implante implante, boolean equipado) {
+
+        if (!implantesComprados.contains(implante)) {
+            implantesComprados.add(implante);
+        }
+
+        if (equipado
+                && !implantesEquipados.contains(implante)) {
+
+            implantesEquipados.add(implante);
         }
     }
 }

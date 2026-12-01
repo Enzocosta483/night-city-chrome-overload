@@ -3,7 +3,7 @@ import java.util.Scanner;
 
 public class Loja {
 
-    public static void abrir(Jogador jogador, Scanner scanner) {
+    public static boolean abrir(Jogador jogador, Scanner scanner) {
 
         while (true) {
 
@@ -34,6 +34,7 @@ public class Loja {
                             + Jogador.PRECO_MAXDOC + ")"
             );
 
+            System.out.println("4 - Salvar e sair");
             System.out.println("0 - Continuar campanha");
             System.out.print("Escolha: ");
 
@@ -57,8 +58,11 @@ public class Loja {
 
                     break;
 
+                case 4:
+                    return false;
+
                 case 0:
-                    return;
+                    return true;
 
                 default:
                     System.out.println("Opcao invalida.");

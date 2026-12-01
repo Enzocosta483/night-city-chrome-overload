@@ -1,13 +1,14 @@
 import java.util.ArrayList;
 import java.util.Random;
 import java.util.Scanner;
+import java.sql.SQLException;
 
 public class Combate {
 
     public static boolean iniciar(
             Jogador jogador,
             Inimigo inimigo,
-            Scanner scanner) {
+            Scanner scanner) throws SQLException {
 
         return iniciar(
                 jogador, inimigo, scanner, new Random()
@@ -19,7 +20,7 @@ public class Combate {
             Jogador jogador,
             Inimigo inimigo,
             Scanner scanner,
-            Random random) {
+            Random random) throws SQLException {
 
         if (jogador.getStatus() != Jogador.Status.EM_ANDAMENTO
                 || !inimigo.estaVivo()) {
@@ -220,7 +221,7 @@ public class Combate {
             Jogador jogador,
             Inimigo inimigo,
             Implante implante,
-            Random random) {
+            Random random) throws SQLException {
 
         // Verifica se a habilidade pode ser utilizada.
 
@@ -258,6 +259,10 @@ public class Combate {
 
                 // O jogador sobreviveu.
                 jogador.sincronizarCapri();
+
+                if (jogador.getId() > 0) {
+                    BancoDados.registrarSincronizacao(jogador);
+                }
 
                 System.out.println(
                         "SINCRONIZACAO CONCLUIDA! "
